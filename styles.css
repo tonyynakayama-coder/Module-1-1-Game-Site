@@ -1,0 +1,358 @@
+:root {
+  color-scheme: dark;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  background: #000000;
+  color: #dfffda;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background:
+    linear-gradient(rgba(103, 255, 77, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 255, 77, 0.08) 1px, transparent 1px),
+    #000000;
+  background-size: 54px 54px;
+}
+
+body.score-pop #game-canvas {
+  filter: brightness(1.32) saturate(1.45);
+}
+
+body.crashed #game-canvas {
+  filter: grayscale(0.25) brightness(0.58) sepia(0.35) hue-rotate(300deg);
+}
+
+#game-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  min-height: 420px;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+}
+
+.hud,
+.instructions {
+  position: absolute;
+  z-index: 2;
+  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.62);
+  border: 1px solid rgba(103, 255, 77, 0.48);
+  box-shadow:
+    0 0 18px rgba(103, 255, 77, 0.18),
+    inset 0 0 18px rgba(103, 255, 77, 0.08);
+}
+
+.hud {
+  top: 12px;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 14px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+
+.hud div {
+  display: grid;
+  min-width: 82px;
+  padding: 8px 10px;
+  border: 1px solid rgba(103, 255, 77, 0.45);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 16px rgba(103, 255, 77, 0.14);
+}
+
+.hud div:first-child {
+  order: 2;
+  min-width: 96px;
+  padding-top: 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+
+.hud div:nth-child(2) {
+  order: 1;
+  position: absolute;
+  left: 14px;
+}
+
+.hud div:nth-child(3) {
+  order: 3;
+  position: absolute;
+  left: 112px;
+}
+
+.hud div {
+  display: grid;
+  gap: 2px;
+}
+
+.label {
+  color: #78ff68;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.hud strong {
+  color: #67ff4d;
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  line-height: 1;
+  text-shadow: 0 0 12px rgba(103, 255, 77, 0.82);
+}
+
+.hud div:first-child strong {
+  font-size: clamp(2.7rem, 7vw, 4rem);
+}
+
+.icon-button {
+  order: 4;
+  position: absolute;
+  right: 14px;
+  align-self: center;
+  width: auto;
+  min-width: 82px;
+  min-height: 38px;
+  margin: 0;
+  padding: 0 13px;
+  background: rgba(103, 255, 77, 0.12);
+  border: 1px solid rgba(103, 255, 77, 0.6);
+  color: #dfffda;
+  font-size: 0.84rem;
+  pointer-events: auto;
+}
+
+.icon-button:hover,
+.icon-button:focus-visible {
+  background: rgba(103, 255, 77, 0.28);
+  color: #ffffff;
+}
+
+.instructions {
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  gap: 4px;
+  width: min(320px, calc(100vw - 36px));
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: #dfffda;
+  font-size: 0.92rem;
+}
+
+.instructions strong {
+  color: #67ff4d;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+
+.feedback {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  z-index: 2;
+  min-width: 110px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.64);
+  border: 1px solid rgba(103, 255, 77, 0.72);
+  color: #67ff4d;
+  font-weight: 900;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 0 14px rgba(103, 255, 77, 0.92);
+  transform: translate(-50%, 12px) scale(0.96);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.feedback.show {
+  animation: feedback-pop 720ms ease-out;
+}
+
+.feedback.lose {
+  background: rgba(255, 107, 87, 0.2);
+  border-color: rgba(255, 48, 48, 0.8);
+  color: #ff3030;
+  text-shadow: 0 0 14px rgba(255, 48, 48, 0.92);
+}
+
+.shake {
+  animation: shake 420ms ease-out;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background:
+    linear-gradient(rgba(103, 255, 77, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 255, 77, 0.08) 1px, transparent 1px),
+    radial-gradient(circle at center, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.92));
+  background-size: 44px 44px, 44px 44px, auto;
+}
+
+.overlay.hidden {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.panel {
+  width: min(420px, 100%);
+  padding: 26px;
+  border: 1px solid rgba(103, 255, 77, 0.62);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.84);
+  box-shadow:
+    0 0 36px rgba(103, 255, 77, 0.22),
+    inset 0 0 28px rgba(103, 255, 77, 0.08);
+  text-align: center;
+}
+
+.panel p {
+  margin: 0;
+  color: #cfffca;
+  line-height: 1.5;
+}
+
+#overlay-kicker {
+  color: #67ff4d;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 8px 0 12px;
+  font-size: clamp(2rem, 8vw, 3.4rem);
+  line-height: 0.95;
+  color: #67ff4d;
+  text-shadow: 0 0 18px rgba(103, 255, 77, 0.9);
+}
+
+button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 22px;
+  border: 0;
+  border-radius: 8px;
+  background: #67ff4d;
+  color: #020402;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+}
+
+button:hover,
+button:focus-visible {
+  background: #a7f3c9;
+  outline: 3px solid rgba(103, 255, 77, 0.28);
+}
+
+@keyframes feedback-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 12px) scale(0.96);
+  }
+
+  24% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.05);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -28px) scale(1);
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  18% {
+    transform: translateX(-10px);
+  }
+
+  36% {
+    transform: translateX(8px);
+  }
+
+  54% {
+    transform: translateX(-6px);
+  }
+
+  72% {
+    transform: translateX(4px);
+  }
+}
+
+@media (max-width: 640px) {
+  .hud {
+    top: 8px;
+    padding: 0 10px;
+  }
+
+  .hud div {
+    min-width: 70px;
+    padding: 7px 8px;
+  }
+
+  .hud div:nth-child(2) {
+    left: 10px;
+  }
+
+  .hud div:nth-child(3) {
+    left: 88px;
+  }
+
+  .hud div:first-child strong {
+    font-size: clamp(2rem, 12vw, 3.3rem);
+  }
+
+  .icon-button {
+    right: 10px;
+    min-width: 74px;
+  }
+
+  .instructions {
+    right: 12px;
+    bottom: 12px;
+    width: calc(100vw - 24px);
+  }
+}
